@@ -1,9 +1,23 @@
-Test: User Login
-Status: PASSED
-
 Test: User Registration
-Status: FAILED
+Status: PASSED
+Error:
 
-Test: Password Reset
+Test: Database Connection
 Status: FAILED
-Error: Email service unavailable
+Error: SQL query failed
+
+Test: Network Request
+Status: FAILED
+Error: Network connection timed out
+
+Test: Payment Processing
+Status: FAILED
+Error: Payment gateway connection failed
+
+Test: File Upload
+Status: FAILED
+Error: File upload permission denied
+
+Test: User Login
+Status: FAILED
+Error: Authentication failed due to invalid credentials

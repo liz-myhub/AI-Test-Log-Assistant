@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Log Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <a class="brand" href="#">
+            <span class="brand-mark">T</span>
+            TestLog<span>AI</span>
+        </a>
+        <span class="status">Test analysis workspace</span>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <p class="eyebrow">QUALITY ASSURANCE WORKSPACE</p>
+            <h1>Understand your test results.</h1>
+            <p class="subtitle">
+                Upload a test log to review passed tests,
+                identify failures and see suggested next steps.
+            </p>
+        </section>
+
+        <section class="upload-panel">
+            <h2>Upload test log</h2>
+            <p>Choose a .txt file containing your test results.</p>
+
+            <label class="drop-zone" for="fileInput">
+                <span class="upload-icon">↑</span>
+                <strong>Choose a file or drag it here</strong>
+                <span id="fileName">Accepted format: .txt</span>
+                <input type="file" id="fileInput" accept=".txt">
+            </label>
+
+            <div class="actions">
+                <button id="analyseButton" disabled>
+                    Analyse test log
+                </button>
+
+                <button id="loadSampleButton" class="secondary">
+                    Load sample
+                </button>
+            </div>
+
+            <p id="message"></p>
+        </section>
+
+        <section class="results-section" id="resultsSection" hidden>
+
+            <h2>Test results</h2>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <span>Total tests</span>
+                    <strong id="totalCount">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Passed</span>
+                    <strong class="success" id="passedCount">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Failed</span>
+                    <strong class="danger" id="failedCount">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span>Pass rate</span>
+                    <strong id="passRate">0%</strong>
+                </article>
+
+            </div>
+
+            <div class="content-grid">
+
+                <section class="panel">
+                    <h3>Test breakdown</h3>
+                    <div id="testList"></div>
+                </section>
+
+                <section class="panel">
+                    <h3>AI error analysis</h3>
+                    <div id="aiAnalysis">
+                        AI explanations will appear here.
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h3>Validation issues</h3>
+                    <ul id="issueList">
+                        <li>No validation issues found.</li>
+                    </ul>
+                </section>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

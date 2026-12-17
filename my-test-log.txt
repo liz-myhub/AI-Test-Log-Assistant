@@ -1,0 +1,10 @@
+Test: User Registration
+Status: PASSED
+
+Test: Database Connection
+Status: FAILED
+Error: SQL query failed
+
+Test: User Login
+Status: FAILED
+Error: Invalid login credentials

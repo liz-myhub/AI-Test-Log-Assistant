@@ -1,1 +1,13 @@
+# Java compiled files
+*.class
+out/
 bin/
+
+# API keys and local environment files
+.env
+.env.*
+!.env.example
+
+# IDE and operating-system files
+.DS_Store
+Thumbs.db
