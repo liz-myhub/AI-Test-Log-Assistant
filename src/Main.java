@@ -1,6 +1,7 @@
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Scanner;
@@ -11,13 +12,13 @@ public class Main {
 
         File file = new File("test-results.txt");
 
-        int totalTests = 0;
-        int passedTests = 0;
-        int failedTests = 0;
+        ArrayList<String> testNames = new ArrayList<>();
+        ArrayList<String> validationIssues = new ArrayList<>();
+
+        Map<String, String> testStatuses = new LinkedHashMap<>();
+        Map<String, String> failedTestErrors = new LinkedHashMap<>();
 
         String currentTest = null;
-
-        Map<String, String> failedTestErrors = new LinkedHashMap<>();
 
         try (Scanner scanner = new Scanner(file)) {
 
@@ -25,46 +26,124 @@ public class Main {
 
                 String line = scanner.nextLine().trim();
 
+                if (line.isEmpty()) {
+                    continue;
+                }
+
                 // Identify a new test
                 if (line.startsWith("Test:")) {
 
-                    totalTests++;
                     currentTest = line.substring(5).trim();
+
+                    if (currentTest.isEmpty()) {
+                        validationIssues.add(
+                            "A test has an empty name."
+                        );
+                        currentTest = null;
+                    } else {
+                        testNames.add(currentTest);
+                    }
                 }
 
-                // Count passed tests
-                else if (line.equals("Status: PASSED")) {
+                // Identify test status
+                else if (line.startsWith("Status:")) {
 
-                    passedTests++;
-                }
+                    if (currentTest == null) {
 
-                // Count failed tests and store their names
-                else if (line.equals("Status: FAILED")) {
+                        validationIssues.add(
+                            "Status found without a test name: " + line
+                        );
 
-                    failedTests++;
+                    } else if (line.equals("Status: PASSED")) {
 
-                    if (currentTest != null) {
-                        failedTestErrors.put(
-                            currentTest,
-                            "No error message provided."
+                        testStatuses.put(currentTest, "PASSED");
+
+                    } else if (line.equals("Status: FAILED")) {
+
+                        testStatuses.put(currentTest, "FAILED");
+
+                    } else {
+
+                        validationIssues.add(
+                            "Invalid status for " + currentTest + ": " + line
                         );
                     }
                 }
 
-                // Capture error messages
+                // Identify error messages
                 else if (line.startsWith("Error:")) {
 
-                    if (currentTest != null
-                            && failedTestErrors.containsKey(currentTest)) {
+                    if (currentTest == null) {
+
+                        validationIssues.add(
+                            "Error found without a test name: " + line
+                        );
+
+                    } else if (!"FAILED".equals(
+                            testStatuses.get(currentTest))) {
+
+                        validationIssues.add(
+                            "Error found for a test that is not marked FAILED: "
+                            + currentTest
+                        );
+
+                    } else {
 
                         String error = line.substring(6).trim();
 
-                        failedTestErrors.put(currentTest, error);
+                        if (error.isEmpty()) {
+                            validationIssues.add(
+                                "Empty error message for: " + currentTest
+                            );
+                        } else {
+                            failedTestErrors.put(currentTest, error);
+                        }
                     }
+                }
+
+                // Identify unrecognised lines
+                else {
+
+                    validationIssues.add(
+                        "Unrecognised line: " + line
+                    );
                 }
             }
 
-            // Display the report
+            // Calculate test totals
+            int totalTests = testNames.size();
+            int passedTests = 0;
+            int failedTests = 0;
+
+            for (String testName : testNames) {
+
+                String status = testStatuses.get(testName);
+
+                if ("PASSED".equals(status)) {
+                    passedTests++;
+
+                } else if ("FAILED".equals(status)) {
+                    failedTests++;
+
+                    if (!failedTestErrors.containsKey(testName)) {
+                        failedTestErrors.put(
+                            testName,
+                            "No error message provided."
+                        );
+
+                        validationIssues.add(
+                            "Missing error message for: " + testName
+                        );
+                    }
+
+                } else {
+                    validationIssues.add(
+                        "Missing or invalid status for: " + testName
+                    );
+                }
+            }
+
+            // Display test summary
             System.out.println("===== AI TEST LOG ASSISTANT =====");
 
             System.out.println("\n===== TEST SUMMARY =====");
@@ -72,6 +151,7 @@ public class Main {
             System.out.println("Passed: " + passedTests);
             System.out.println("Failed: " + failedTests);
 
+            // Display failed tests
             System.out.println("\n===== FAILED TESTS =====");
 
             if (failedTestErrors.isEmpty()) {
@@ -88,9 +168,25 @@ public class Main {
                 }
             }
 
+            // Display validation issues
+            System.out.println("\n===== LOG VALIDATION =====");
+
+            if (validationIssues.isEmpty()) {
+
+                System.out.println("No log issues detected.");
+
+            } else {
+
+                for (String issue : validationIssues) {
+                    System.out.println("- " + issue);
+                }
+            }
+
         } catch (FileNotFoundException e) {
 
-            System.out.println("Error: Test results file not found.");
+            System.out.println(
+                "Error: Test results file not found."
+            );
         }
     }
 }
