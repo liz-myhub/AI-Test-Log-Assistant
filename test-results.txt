@@ -1,0 +1,14 @@
+
+Test: User Login
+Status: PASSED
+
+Test: User Registration
+Status: FAILED
+Error: Database connection failed
+
+Test: Password Reset
+Status: FAILED
+Error: Email service unavailable
+
+Test: User Logout
+Status: PASSED
